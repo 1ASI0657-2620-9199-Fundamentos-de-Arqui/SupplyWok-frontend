@@ -18,6 +18,11 @@ export class ProfileStore {
   readonly error = this.errorSignal.asReadonly();
   readonly saved = this.savedSignal.asReadonly();
 
+  setProfile(profile: Profile): void {
+    this.profileSignal.set(profile);
+    this.errorSignal.set(null);
+  }
+
   loadProfile(profileType: AppRoleScope, accountEmail?: string | null): void {
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
