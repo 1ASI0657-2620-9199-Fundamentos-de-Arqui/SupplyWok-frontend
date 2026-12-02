@@ -11,7 +11,6 @@ import { IamStore } from '../../../application/iam.store';
 import { SignUpCommand } from '../../../domain/model/sign-up.command';
 import { UserRole } from '../../../domain/model/user.entity';
 import { resolveHomeRoute } from '../../routing/home-route';
-import { ProfileApi } from '../../../../profile-management/infrastructure/profile-api';
 import { Profile } from '../../../../profile-management/domain/model/profile.entity';
 import { AppRoleScope } from '../../../../shared/application/role-routing';
 
@@ -55,14 +54,10 @@ export class RegisterFormComponent {
   ];
 
   landingUrl = 'https://aurora-aplicacionesweb.github.io/SupplyWok-Landing-Page/';
-  private pendingRegistrationProfile: Profile | null = null;
-  protected profileCreationInProgress = false;
-  private profileCreated = false;
 
   constructor(
     private router: Router,
     private iamStore: IamStore,
-    private profileApi: ProfileApi
   ) {
     effect(() => {
       this.loading = this.iamStore.loading();
@@ -75,11 +70,6 @@ export class RegisterFormComponent {
         if (!homeRoute) {
           this.iamStore.logout();
           void this.router.navigateByUrl('/login');
-          return;
-        }
-
-        if (this.pendingRegistrationProfile && !this.profileCreated) {
-          this.createRegistrationProfile(homeRoute);
           return;
         }
 
@@ -126,8 +116,6 @@ export class RegisterFormComponent {
       return;
     }
     this.errorMessage = '';
-    this.profileCreated = false;
-    this.pendingRegistrationProfile = this.createProfileFromForm();
 
     this.iamStore.signUp(
       new SignUpCommand({
@@ -135,6 +123,7 @@ export class RegisterFormComponent {
         password: this.password,
         role: this.role!,
       }),
+      this.createProfileFromForm(),
     );
   }
 
@@ -157,31 +146,5 @@ export class RegisterFormComponent {
 
   private getProfileType(): AppRoleScope {
     return this.role === 'Supplier' ? 'supplier' : 'restaurant';
-  }
-
-  private createRegistrationProfile(homeRoute: string): void {
-    if (!this.pendingRegistrationProfile || this.profileCreationInProgress) {
-      return;
-    }
-
-    const accountEmail = this.iamStore.currentUser()?.email ?? this.email.trim();
-    const profile = this.pendingRegistrationProfile.clone();
-    profile.email = accountEmail;
-    profile.profileType = this.getProfileType();
-    this.profileCreationInProgress = true;
-    this.profileApi.updateProfileForAccount(profile, accountEmail).subscribe({
-      next: () => this.finishRegistration(homeRoute),
-      error: () => {
-        this.errorMessage = 'Account created, but profile settings could not be saved.';
-        this.profileCreationInProgress = false;
-      },
-    });
-  }
-
-  private finishRegistration(homeRoute: string): void {
-    this.profileCreated = true;
-    this.pendingRegistrationProfile = null;
-    this.profileCreationInProgress = false;
-    void this.router.navigateByUrl(homeRoute);
   }
 }
