@@ -53,6 +53,27 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "docker": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2MB",
+                  "maximumError": "4MB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "12kB",
+                  "maximumError": "20kB"
+                }
+              ],
+              "outputHashing": "all",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.docker.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -65,6 +86,9 @@
             },
             "development": {
               "buildTarget": "SupplyWok-frontend:build:development"
+            },
+            "docker": {
+              "buildTarget": "SupplyWok-frontend:build:docker"
             }
           },
           "defaultConfiguration": "development"
